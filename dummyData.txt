@@ -1,0 +1,40 @@
+thickness: isDesktop ? null : 0,
+            child: Material( // Wrap with Material to apply shape
+
+              color: configs.mainEditor.style.bottomBarBackground,
+              shape: const RoundedRectangleBorder( // Apply rounded corners
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(14.0),
+                  topRight: Radius.circular(14.0),
+                ),
+              ),
+              child: SizedBox(
+                height: kBottomNavigationBarHeight+10,
+                child: Center(
+                  child: SingleChildScrollView(
+                    controller: controllers.bottomBarScrollCtrl,
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: min(
+                            sizesManager.lastScreenSize.width != 0
+                                ? sizesManager.lastScreenSize.width
+                                : constraints.maxWidth,
+                            600),
+                        maxWidth: 600,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisSize: MainAxisSize.min,
+                          children: _buildEditorButtons(),
+                        ),
+                      ),
+
+
+lib/features/main_editor/widgets/main_editor_bottombar.dart
+
+
+    <key>NSUserTrackingUsageDescription</key>
+    <string>We need permission to access device identifiers for app functionality.</string>

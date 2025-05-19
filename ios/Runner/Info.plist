@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+
+    <!-- Google Client ID -->
+    <key>GIDClientID</key>
+    <string>1025437864844-e8jluj1dmd381t1io58cf1afbvao34rr.apps.googleusercontent.com</string>
+
+    <!-- Facebook Configuration -->
+    <key>FacebookAppID</key>
+    <string>902783628558206</string>
+    <key>FacebookClientToken</key>
+    <string>0bb9bacd976df6d78a0b197919270708</string>
+    <key>FacebookDisplayName</key>
+    <string>Nyota User</string>
+
+    <key>CFBundleDisplayName</key>
+    <string>Nyota User</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>nyota_user</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(FLUTTER_BUILD_NAME)</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleVersion</key>
+    <string>$(FLUTTER_BUILD_NUMBER)</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+
+    <!-- URL Schemes for both Google and Facebook -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <!-- Facebook URL Scheme -->
+                <string>fb902783628558206</string>
+                <!-- Google URL Scheme -->
+                <string>com.googleusercontent.apps.1025437864844-e8jluj1dmd381t1io58cf1afbvao34rr</string>
+            </array>
+        </dict>
+    </array>
+
+    <!-- Query Schemes for Facebook -->
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>fbapi</string>
+        <string>fb-messenger-share-api</string>
+        <!-- Add any other required schemes here -->
+    </array>
+
+    <!-- Permissions -->
+    <key>NSCameraUsageDescription</key>
+    <string>We need access to your camera to take photos and scan QR codes.</string>
+
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>We need your location to show you nearby events, festivals, and deals relevant to your area.</string>
+
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to upload images and videos.</string>
+
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+
+    <key>NSContactsUsageDescription</key>
+        <string>This app needs access to contacts to select phone numbers for family members.</string>
+
+    <!-- Additional Location Permissions -->
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Always and when in use!</string>
+    <key>NSLocationUsageDescription</key>
+    <string>Older devices need location.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>Can I have location always?</string>
+
+    <key>UIApplicationSupportsIndirectInputEvents</key>
+    <true/>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+    <key>UIMainStoryboardFile</key>
+    <string>Main</string>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+</dict>
+</plist>

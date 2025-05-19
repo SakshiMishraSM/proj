@@ -1,0 +1,2 @@
+C:/Users/saksh/Downloads/My Projects/nyota_mobile_app/android/app/.cxx/Debug/6m383s4v/x86/CMakeFiles/edit_cache.dir
+C:/Users/saksh/Downloads/My Projects/nyota_mobile_app/android/app/.cxx/Debug/6m383s4v/x86/CMakeFiles/rebuild_cache.dir

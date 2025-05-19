@@ -1,0 +1,2 @@
+/Users/manasgupta/Flutter/Project/nyota_mobile_app_flutter/android/app/.cxx/RelWithDebInfo/5z3q3720/x86_64/CMakeFiles/edit_cache.dir
+/Users/manasgupta/Flutter/Project/nyota_mobile_app_flutter/android/app/.cxx/RelWithDebInfo/5z3q3720/x86_64/CMakeFiles/rebuild_cache.dir
