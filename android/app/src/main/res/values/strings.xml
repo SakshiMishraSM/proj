@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="server_client_id">782731866862-3bjadi3459kj07bge7ei10af2h1m99k7.apps.googleusercontent.com</string>
+
+    <string name="facebook_app_id">902783628558206</string>
+    <string name="fb_login_protocol_scheme">fb902783628558206</string>
+    <string name="facebook_client_token">0bb9bacd976df6d78a0b197919270708</string>
+
+</resources>

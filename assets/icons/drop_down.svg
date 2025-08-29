@@ -1,0 +1,12 @@
+<svg width="24" height="12" viewBox="0 0 24 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g clip-path="url(#clip0_1065_10363)">
+        <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M19.438 2.00132L20.5 3.04633L12.71 10.7123C12.5197 10.8968 12.2651 11 12 11C11.7349 11 11.4803 10.8968 11.29 10.7123L3.5 3.04633L4.563 2.00132L12 9.31933L19.438 2.00132Z"
+            fill="#865AEE" />
+    </g>
+    <defs>
+        <clipPath id="clip0_1065_10363">
+            <rect width="12" height="24" fill="white" transform="matrix(0 -1 1 0 0 12)" />
+        </clipPath>
+    </defs>
+</svg>

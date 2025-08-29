@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "248036441672",
+    "project_id": "nyota-invite",
+    "storage_bucket": "nyota-invite.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:248036441672:android:ba54ed17f9c90dcbfd627d",
+        "android_client_info": {
+          "package_name": "com.kpro.nyota"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "248036441672-l8h4r7dre6qraau6mo2obr7pc0g0gc47.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kpro.nyota",
+            "certificate_hash": "e9576e901239e6ee86edb32428e3b7dff7a72403"
+          }
+        },
+        {
+          "client_id": "248036441672-pvda3pnsdaioe2gthakc92u11orlu61q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kpro.nyota",
+            "certificate_hash": "228caaeb3b424884ab37dc7d2fbb0e58db2427c9"
+          }
+        },
+        {
+          "client_id": "248036441672-cnhq4tc4afq485msmt5p89i6l6jqb9jl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-rXdftaBGmnpJXD482vYbp_1dkyh5iiE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "248036441672-cnhq4tc4afq485msmt5p89i6l6jqb9jl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "248036441672-o2fnvdm4ju3r0fja67s7jkpo386tsj9a.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.kpro.nyota"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

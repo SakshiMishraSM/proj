@@ -1,0 +1,521 @@
+⏺ Complete Guide: Network URL Image Workflow for Junior Developer
+
+  📋 Overview of the Complete Workflow
+
+  This document explains how to implement a custom image gallery feature in Pro Image Editor where users can:
+  1. Select images from their phone gallery via a custom button
+  2. Upload selected images to backend API
+  3. Receive network URLs in response
+  4. Add images to editor using those URLs
+  5. Export state history with network URLs preserved
+
+  🏗️ Architecture Understanding
+
+  How Pro Image Editor Handles Network Images:
+
+  - Network images are stored as URL strings in JSON exports, not as binary data
+  - Each network image becomes a WidgetLayer with exportConfigs.networkUrl
+  - URLs are preserved during export/import for cross-device compatibility
+  - Images are automatically precached for smooth performance
+
+  Key Components You'll Work With:
+
+  1. WidgetLayer: Container for network images
+  2. WidgetLayerExportConfigs: Stores the network URL
+  3. ExportStateHistory: Handles JSON export with URLs
+  4. ImportStateHistory: Reconstructs images from URLs
+
+  🔧 Step-by-Step Implementation
+
+  Step 1: Create Custom Gallery Button in Bottom Bar
+
+  // Add this to your ProImageEditor configs
+  ProImageEditor.asset(
+    'your_background_image.jpg',
+    configs: ProImageEditorConfigs(
+      mainEditor: MainEditorConfigs(
+        widgets: MainEditorWidgets(
+          // Add custom button to bottom bar
+          bottomBar: (editor, rebuildStream) {
+            return Container(
+              height: 80,
+              child: Row(
+                children: [
+                  // ... existing buttons
+
+                  // Your custom gallery button
+                  IconButton(
+                    onPressed: () => _openCustomGallery(context, editor),
+                    icon: Icon(Icons.photo_library),
+                    tooltip: 'Add from Gallery',
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+
+  Step 2: Implement Gallery Selection Logic
+
+  import 'package:image_picker/image_picker.dart';
+  import 'package:http/http.dart' as http;
+  import 'dart:convert';
+
+  class CustomGalleryHandler {
+    static final ImagePicker _picker = ImagePicker();
+
+    // Step 2a: Open phone gallery
+    static Future<void> _openCustomGallery(
+      BuildContext context,
+      ProImageEditorState editor,
+    ) async {
+      try {
+        // Show loading dialog
+        _showLoadingDialog(context, 'Selecting image...');
+
+        // Open gallery - user selects photo
+        final XFile? selectedImage = await _picker.pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 85, // Optimize for upload
+        );
+
+        Navigator.pop(context); // Hide loading
+
+        if (selectedImage != null) {
+          await _uploadAndAddToEditor(context, editor, selectedImage);
+        }
+
+      } catch (e) {
+        Navigator.pop(context); // Hide loading on error
+        _showErrorDialog(context, 'Failed to select image: $e');
+      }
+    }
+
+  Step 3: Upload to Backend and Get Network URL
+
+    // Step 3: Upload image and get network URL
+    static Future<void> _uploadAndAddToEditor(
+      BuildContext context,
+      ProImageEditorState editor,
+      XFile selectedImage,
+    ) async {
+      try {
+        _showLoadingDialog(context, 'Uploading image...');
+
+        // Upload to your backend API
+        String networkUrl = await _uploadToBackend(selectedImage);
+
+        Navigator.pop(context); // Hide upload loading
+
+        // Add to editor with network URL
+        await _addNetworkImageToEditor(context, editor, networkUrl);
+
+      } catch (e) {
+        Navigator.pop(context);
+        _showErrorDialog(context, 'Upload failed: $e');
+      }
+    }
+
+    // Upload implementation
+    static Future<String> _uploadToBackend(XFile imageFile) async {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('YOUR_BACKEND_API_ENDPOINT'), // Replace with your API
+      );
+
+      // Add the image file
+      request.files.add(
+        await http.MultipartFile.fromPath('image', imageFile.path),
+      );
+
+      // Add any additional headers/fields
+      request.headers.addAll({
+        'Authorization': 'Bearer YOUR_TOKEN', // If needed
+        'Content-Type': 'multipart/form-data',
+      });
+
+      // Send request
+      var response = await request.send();
+
+      if (response.statusCode == 200) {
+        var responseData = await response.stream.bytesToString();
+        var jsonData = json.decode(responseData);
+
+        // Extract network URL from your API response
+        // Adjust this based on your API response structure
+        String networkUrl = jsonData['url'] ?? jsonData['imageUrl'] ?? jsonData['networkUrl'];
+
+        return networkUrl;
+      } else {
+        throw Exception('Upload failed with status: ${response.statusCode}');
+      }
+    }
+
+  Step 4: Add Network Image to Editor
+
+    // Step 4: Add network image to editor
+    static Future<void> _addNetworkImageToEditor(
+      BuildContext context,
+      ProImageEditorState editor,
+      String networkUrl,
+    ) async {
+      try {
+        _showLoadingDialog(context, 'Loading image...');
+
+        // IMPORTANT: Precache the network image first
+        await precacheImage(NetworkImage(networkUrl), context);
+
+        Navigator.pop(context); // Hide loading
+
+        // Create widget layer with network URL
+        var networkImageLayer = WidgetLayer(
+          widget: Image.network(
+            networkUrl,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                width: 100,
+                height: 100,
+                color: Colors.grey.shade300,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error, color: Colors.red),
+                    Text('Load Error', style: TextStyle(fontSize: 12)),
+                  ],
+                ),
+              );
+            },
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Container(
+                width: 100,
+                height: 100,
+                child: Center(
+                  child: CircularProgressIndicator(
+                    value: loadingProgress.expectedTotalBytes != null
+                        ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
+                        : null,
+                  ),
+                ),
+              );
+            },
+          ),
+
+          // CRITICAL: Set export configs with network URL
+          exportConfigs: WidgetLayerExportConfigs(
+            networkUrl: networkUrl,
+          ),
+
+          // Position the image (center of screen)
+          offset: Offset(
+            MediaQuery.of(context).size.width / 2 - 50,
+            MediaQuery.of(context).size.height / 2 - 50,
+          ),
+          scale: 1.0,
+        );
+
+        // Add to editor
+        editor.addLayer(networkImageLayer);
+
+        _showSuccessDialog(context, 'Image added successfully!');
+
+      } catch (e) {
+        Navigator.pop(context);
+        _showErrorDialog(context, 'Failed to add image: $e');
+      }
+    }
+
+  Step 5: Export State History with Network URLs
+
+  class StateExportHandler {
+    // Export the complete state with all network images
+    static Future<String> exportStateWithNetworkImages(
+      ProImageEditorState editor,
+    ) async {
+      try {
+        // Export with proper configuration for network images
+        var exportedState = await editor.exportStateHistory(
+          configs: const ExportEditorConfigs(
+            // Include all editor types you're using
+            paintEditor: true,
+            textEditor: true,
+            cropEditor: true,
+            filterEditor: true,
+            blurEditor: true,
+
+            // CRITICAL: Include widget layers (your network images)
+            widgetLayers: WidgetLayerExportMode.widgetAsJsonWithFallback,
+
+            // Optimize file size
+            minifyKeys: true,
+
+            // Export entire history
+            historySpan: ExportHistorySpan.all,
+          ),
+        );
+
+        // Get JSON string with network URLs preserved
+        String jsonExport = await exportedState.toJson();
+
+        return jsonExport;
+
+      } catch (e) {
+        throw Exception('Export failed: $e');
+      }
+    }
+
+    // Save exported state to file or send to server
+    static Future<void> saveExportedState(String jsonExport) async {
+      try {
+        // Option 1: Save to local file
+        final file = File('${await getApplicationDocumentsDirectory()}/my_edit.json');
+        await file.writeAsString(jsonExport);
+
+        // Option 2: Send to your backend
+        // await http.post(
+        //   Uri.parse('YOUR_SAVE_ENDPOINT'),
+        //   body: jsonExport,
+        //   headers: {'Content-Type': 'application/json'},
+        // );
+
+      } catch (e) {
+        throw Exception('Save failed: $e');
+      }
+    }
+  }
+
+  Step 6: Helper UI Functions
+
+  class UIHelpers {
+    static void _showLoadingDialog(BuildContext context, String message) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          content: Row(
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(width: 20),
+              Text(message),
+            ],
+          ),
+        ),
+      );
+    }
+
+    static void _showErrorDialog(BuildContext context, String message) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Error'),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    static void _showSuccessDialog(BuildContext context, String message) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Success'),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  📤 Expected JSON Export Structure
+
+  After following this workflow, your exported JSON will contain:
+
+  {
+    "v": "6.0.0",           // Version
+    "m": true,              // Minified
+    "p": 3,                 // Current position in history
+    "h": [                  // History array
+      {
+        "l": [              // Layers in this state
+          {
+            "id": "A",      // Layer reference ID
+            "o": {"x": 100, "y": 150},  // Offset
+            "s": 1.0,       // Scale
+            "r": 0.0        // Rotation
+          }
+        ]
+      }
+    ],
+    "r": {                  // Layer references
+      "A": {
+        "type": "widget",
+        "ec": {             // Export configs (minified: exportConfigs)
+          "networkUrl": "https://your-backend.com/uploaded-image-123.jpg"
+        }
+      }
+    }
+  }
+
+  🎯 Key Technical Points for Your Junior Developer
+
+  1. Why Network URLs Instead of Base64?
+
+  - File Size: JSON stays small (URLs vs entire image data)
+  - Performance: Faster export/import operations
+  - Memory: Doesn't load all images into RAM at once
+  - Flexibility: Images can be updated at URL without changing JSON
+
+  2. Critical Export Configuration
+
+  // THIS IS ESSENTIAL - without this, network images won't be preserved
+  exportConfigs: WidgetLayerExportConfigs(
+    networkUrl: networkUrl, // The URL from your backend
+  ),
+
+  3. Import Behavior
+
+  When someone imports this JSON:
+  // The system automatically:
+  // 1. Reads the networkUrl from JSON
+  // 2. Creates Image.network(networkUrl) widgets
+  // 3. Precaches images for smooth loading
+  // 4. Positions them according to saved coordinates
+
+  4. Error Handling Scenarios
+
+  - Network failure: Image picker/upload errors
+  - Backend errors: API upload failures
+  - Image loading: Network image loading failures
+  - Export errors: State history export issues
+
+  5. Testing Checklist
+
+  - Gallery selection works on device
+  - Upload API receives image correctly
+  - Backend returns valid network URL
+  - Image appears in editor after upload
+  - Export contains correct network URL
+  - Import reconstructs image from URL
+  - Works across different devices/screen sizes
+
+  🚨 Common Pitfalls to Avoid
+
+  1. Forgetting exportConfigs: Without this, image becomes screenshot
+  2. Not precaching: Images will have loading delays
+  3. Missing error handling: App crashes on network issues
+  4. Wrong URL format: Ensure URLs are accessible from client devices
+  5. CORS issues: Backend must allow cross-origin requests for web
+  6. Authentication: Don't put tokens in URLs (security risk)
+
+  📱 Complete Implementation Example
+
+  // Complete button implementation for your junior developer
+  class GalleryButton extends StatelessWidget {
+    final ProImageEditorState editor;
+
+    const GalleryButton({Key? key, required this.editor}) : super(key: key);
+
+    @override
+    Widget build(BuildContext context) {
+      return IconButton(
+        onPressed: () async {
+          await CustomGalleryHandler._openCustomGallery(context, editor);
+        },
+        icon: Icon(Icons.add_photo_alternate),
+        tooltip: 'Add from Gallery',
+      );
+    }
+  }
+
+  // Usage in main editor
+  bottomBar: (editor, rebuildStream) {
+    return Container(
+      height: 80,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          GalleryButton(editor: editor),
+          // ... other buttons
+        ],
+      ),
+    );
+  },
+
+  This implementation ensures that your network images are properly handled throughout the entire workflow, from
+  selection to export, maintaining the lightweight and portable nature of the state history JSON files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  Curl
+
+  curl -X 'POST' \
+    'http://nyota-backend-env.eba-z6aivmhx.ap-south-1.elasticbeanstalk.com/api/masters/upload/' \
+    -H 'accept: application/json' \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'X-CSRFTOKEN: ZaQXL5X2tG7Fx7wOjZw4giK8ATdwAw0bMUXT7LcrqUZGjRBADHp4QcHAURnNW1Fk' \
+    -F 'images=@test.jpeg;type=image/jpeg'
+  Request URL
+  http://nyota-backend-env.eba-z6aivmhx.ap-south-1.elasticbeanstalk.com/api/masters/upload/
+  Server response
+  Code	Details
+  201
+  Response body
+  Download
+  {
+    "success": true,
+    "message": "Successfully uploaded 1 images.",
+    "images": [
+      {
+        "id": 7,
+        "image": "https://nyota-templates.s3.amazonaws.com/uploads/images/test_89bfcc78_20250724044938.jpeg",
+        "image_url": "https://nyota-templates.s3.amazonaws.com/uploads/images/test_89bfcc78_20250724044938.jpeg",
+        "original_filename": "test_89bfcc78.jpeg",
+        "file_size": 12604,
+        "content_type": "image/jpeg",
+        "created_at": "2025-07-24T10:19:38.623640+05:30"
+      }
+    ]
+  }
